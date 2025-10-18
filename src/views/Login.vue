@@ -46,15 +46,17 @@ const handleLogin = async () => {
     errorMsg.value = '';
     
     // 发送POST请求
-    const response = await axios.post('http://localhost/login', {
+    const response = await axios.create({ withCredentials: true // 关键：允许跨域携带Cookie
+    })
+    .post('http://localhost/login', {
       name: name.value,
       password: password.value
     });
     
     // 检查响应
-    if (response.data.code === 1 && response.data) {
-      // 保存JWT令牌
-      localStorage.setItem('jwt', response.data.data);
+    if (response.data.code === 1) {
+      // 保存个人信息
+      localStorage.setItem('userInfo', response.data.data);
       // 跳转到首页
       router.push('/home');
     } else {
