@@ -2,14 +2,20 @@
   <div class="home-container">
     <h1>欢迎来到W-STORE首页</h1>
     <button @click="handleLogout" class="logout-btn">退出登录</button><br>
-    <button @click="getWithToken('http://localhost/a')" class="logout-btn">测试</button>
+    <ProductList/>
+        <!-- <ImgDisplay url="img.png" alt="懒羊羊"/> -->
   </div>
 </template>
 
 <script setup>
 import { useRouter } from 'vue-router';
 import {getWithToken} from '../api/request';
+
 import axios from 'axios';
+import ImgDisplay from '../components/ImgDisplay.vue';
+import ProductDisplay from '../components/ProductDisplay.vue';
+import ProductList from '../components/ProductList.vue'
+
 const router = useRouter();
 // 退出登录功能
 const handleLogout = () => {

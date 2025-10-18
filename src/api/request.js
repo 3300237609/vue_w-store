@@ -12,7 +12,8 @@ export const getWithToken = async (url) => {
  
     
     // 发送GET请求 
-    const response = await axios.get(url, {
+    const response = await axios.create({ withCredentials: true // 关键：允许跨域携带Cookie
+    }).get(url, {
       // 设置请求头，携带Token
       headers: {
         'Authorization': `Bearer ${token}`, // 标准Bearer Token格式

@@ -1,0 +1,16 @@
+/* 全局背景-图片 */
+#app {
+  min-height: 100vh;
+  /* 背景图片（路径指向src/assets/images/bg.jpg） */
+  background-image: url('../img/image.png');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed; /* 滚动时背景固定 */
+  background-position: center;
+
+  /* 3. 关键：定位 + z-index 确保在最底层 */
+  position: relative; /* 必须设置定位，z-index 才生效 */
+  z-index: 0; /* 设为 0 或更低，作为最底层 */
+  margin: 0;
+  padding: 0;
+}
