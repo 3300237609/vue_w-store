@@ -6,13 +6,13 @@
     <!-- 错误提示 -->
     <div v-else-if="errorMsg" class="error">{{ errorMsg }}</div>
 
-    <!-- 商品列表（接口成功返回后） -->
+    <!-- 商品列表 -->
     <div v-else-if="products.length > 0" class="product-grid">
-      <!-- 遍历商品集合，每个商品传给ProductDisplay组件 -->
       <ProductDisplay 
         v-for="product in products" 
         :key="product.id"  
         :product="product" 
+        @click="handleProductClick(product.id)" 
       />
     </div>
 
@@ -22,32 +22,51 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+// 关键：导入 emit（之前缺失）
+import { ref, onMounted, defineProps} from 'vue';
 import axios from 'axios';
-import ProductDisplay from '../components/ProductDisplay.vue'; // 导入单个商品组件（路径根据实际调整）
+import ProductDisplay from '../components/ProductDisplay.vue';
 
 // 响应式变量
-const products = ref([]); // 存储商品集合
-const isLoading = ref(true); // 加载状态
-const errorMsg = ref(''); // 错误信息
+const products = ref([]);
+const isLoading = ref(true);
+const errorMsg = ref('');
+const emit = defineEmits(['product-click']);
 
-// 组件挂载后请求商品列表接口
+// 接收父组件传递的方法（通过 props）
+const props = defineProps({
+  callProductInfoMethods: {
+    type: Function,
+    required: true
+  }
+});
+
+// 打开弹窗：调用父组件传递的方法（修正 props 访问方式）
+const openModal = () => {
+  // 正确获取父组件传递的子组件方法集合（去掉多余的 .callChildAMethods()）
+  const childMethods = props.callProductInfoMethods();
+  // 检查方法是否存在，避免报错
+  if (childMethods && childMethods.openModal) {
+    childMethods.openModal(); 
+  }
+};
+
+// 组件挂载后请求商品列表
 onMounted(() => {
   fetchProductList();
 });
 
-// 请求商品列表接口（GET /product）
+// 请求商品列表接口
 const fetchProductList = async () => {
   try {
     isLoading.value = true;
     errorMsg.value = '';
 
-    const response = await axios.get('http://localhost/product'); // 调用接口
+    const response = await axios.get('http://localhost/product');
     const result = response.data;
 
-    // 校验接口返回状态（code=1表示成功）
     if (result.code === 1) {
-      products.value = result.data || []; // 赋值商品集合（默认空数组）
+      products.value = result.data || [];
     } else {
       errorMsg.value = '商品列表获取失败：' + (result.msg || '未知错误');
     }
@@ -55,19 +74,25 @@ const fetchProductList = async () => {
     console.error('商品列表接口请求失败：', error);
     errorMsg.value = '网络错误，无法加载商品列表';
   } finally {
-    isLoading.value = false; // 结束加载状态
+    isLoading.value = false;
   }
+};
+
+// 点击商品时，将id转发给父组件Home
+const handleProductClick = (productId) => {
+  // 通过emit触发事件，将id传给Home
+  emit('product-click', productId);
 };
 </script>
 
 <style scoped>
+/* 样式保持不变 */
 .product-list-container {
-  max-width: 1200px; /* 限制最大宽度，避免过宽 */
-  margin: 20px auto; /* 居中显示 */
-  padding: 0 16px; /* 左右内边距，避免贴边 */
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 0 16px;
 }
 
-/* 加载/错误/空数据状态样式 */
 .loading, .error, .empty {
   text-align: center;
   padding: 40px 0;
@@ -76,32 +101,30 @@ const fetchProductList = async () => {
 }
 
 .error {
-  color: #f56c6c; /* 错误信息红色 */
+  color: #f56c6c;
 }
 
-/* 商品网格布局：每行5个 */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr); /* 5列，每列宽度平均分配 */
-  gap: 20px; /* 商品之间的间距（水平和垂直） */
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
 }
 
-/* 响应式调整：小屏幕自动减少列数 */
 @media (max-width: 1024px) {
   .product-grid {
-    grid-template-columns: repeat(4, 1fr); /* 平板：每行4个 */
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
 @media (max-width: 768px) {
   .product-grid {
-    grid-template-columns: repeat(2, 1fr); /* 手机横屏：每行2个 */
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 480px) {
   .product-grid {
-    grid-template-columns: 1fr; /* 手机竖屏：每行1个 */
+    grid-template-columns: 1fr;
   }
 }
 </style>

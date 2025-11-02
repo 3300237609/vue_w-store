@@ -3,6 +3,7 @@
   min-height: 100vh;
   /* 背景图片（路径指向src/assets/images/bg.jpg） */
   background-image: url('../img/image.png');
+  /* background-color: antiquewhite; */
   background-repeat: no-repeat;
   background-size: cover;
   background-attachment: fixed; /* 滚动时背景固定 */

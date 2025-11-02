@@ -1,5 +1,5 @@
 <template>
-  <div class="product-card">
+  <div class="product-card" @click="openModal">
     <!-- 直接渲染父组件传递的商品对象（无需加载/错误状态） -->
     <div class="product-content">
       <!-- 商品图片 -->
@@ -32,6 +32,10 @@ const props = defineProps({
   }
 });
 
+// 点击商品卡片时，触发自定义事件并传递商品数据
+const handleProductClick = () => {
+  emit('product-click', props.product);
+};
 </script>
 
 <style scoped>

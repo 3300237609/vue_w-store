@@ -23,8 +23,10 @@ import axios from 'axios';
 // 接收父组件传递的 props（图片原始地址）
 const props = defineProps({
   url: {
-    type: String,
-    required: true, // 父组件需传递图片的原始地址（如图片ID或相对路径）
+    // type: String,
+     type: [String, null],
+     required: true, // 父组件需传递图片的原始地址（如图片ID或相对路径）
+     default: null
   },
   alt: {
     type: String,
@@ -46,6 +48,9 @@ onMounted(() => {
 
 // 核心逻辑：通过axios获取Blob图片并转换为可访问的URL
 const fetchImage = async () => {
+  if(props.url === 'undefined' || props.url === null){
+    return ;
+  }
   try {
     // 发起请求获取图片Blob数据（注意：url需拼接完整后端接口地址）
     const response = await axios.get(
